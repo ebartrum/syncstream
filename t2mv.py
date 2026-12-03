@@ -23,8 +23,9 @@ def main():
     prompts.add_argument("--prompt", type=str, help="The scene, as a detailed caption.")
     prompts.add_argument("--prompt_file", type=str, help="One prompt per line.")
     add_camera_args(parser)
-    parser.add_argument("--model", choices=["student", "teacher"], default="student",
-                        help="student: the streaming 4-step model (default); teacher: the bidirectional 50-step one.")
+    parser.add_argument("--model", choices=["student", "teacher", "dmd", "grpo"], default="student",
+                        help="student: the final streaming 4-step model (default); teacher: the bidirectional 50-step "
+                             "one; dmd, grpo: the student after its first two training stages.")
     parser.add_argument("--weights", type=str, default=None, help="A local checkpoint instead of the Hugging Face one.")
     parser.add_argument("--num_frames", type=int, default=81,
                         help="4k + 1 frames per view; the student streams videos of any length, the teacher <= 81.")

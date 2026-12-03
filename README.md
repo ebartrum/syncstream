@@ -8,7 +8,7 @@ UCL · Independent Researcher · Imperial College London · KAIST
 
 [![arXiv](https://img.shields.io/badge/arXiv-TODO-b31b1b.svg)](TODO)
 [![Project page](https://img.shields.io/badge/Project-Page-blue.svg)](TODO)
-[![Weights](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Weights-yellow.svg)](https://huggingface.co/TODO)
+[![Weights](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Weights-yellow.svg)](https://huggingface.co/ebartrum/SyncStream)
 [![License](https://img.shields.io/badge/Code-Apache%202.0-green.svg)](LICENSE)
 
 </div>
@@ -37,6 +37,10 @@ This repository is the inference code. It provides two models:
 |---|---|---|---|
 | `student` (default) | the final SyncStream model: the causal few-step student after DMD, pose-reward post-training and a final frame-quality DMD stage | streaming, chunks of 12 frames, 4 steps, no CFG | any |
 | `teacher` | the bidirectional two-view model the student is distilled from | 50 steps, CFG 5 | up to 81 frames |
+
+The intermediate stages of the student are also available, for comparison with the paper's ablations: `dmd` (after
+DMD distillation from the teacher) and `grpo` (after GRPO post-training on a pose reward, before the final
+frame-quality DMD stage). They sample like `student`; pick one with `--model`.
 
 ## Setup
 

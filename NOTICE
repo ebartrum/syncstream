@@ -10,5 +10,6 @@ This code is released under the Apache License 2.0 (LICENSE). It contains code d
 - Wan2.1 (https://github.com/Wan-Video/Wan2.1), Apache License 2.0: the model architecture; the text encoder and VAE
   weights are downloaded from Wan-AI/Wan2.1-T2V-1.3B.
 
-The SyncStream weights are fine-tuned from Wan2.1-T2V-1.3B and ReCamMaster; the student's context writer comes
-from Self Gradient Forcing Plus (https://github.com/Zihan-Su/Self_Gradient_Forcing_Plus).
+The SyncStream weights (Apache License 2.0) are fine-tuned from Wan2.1-T2V-1.3B and ReCamMaster; the student's
+denoiser and context writer start from Self Gradient Forcing Plus (https://github.com/Zihan-Su/Self_Gradient_Forcing_Plus),
+all Apache License 2.0.

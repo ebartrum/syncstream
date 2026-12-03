@@ -23,9 +23,13 @@ from .scheduler import FlowMatchScheduler
 from .text_encoder import Prompter, WanTextEncoder
 from .vae import WanVideoVAE
 
-DEFAULT_REPO = "<org>/SyncStream"          # TODO: the Hugging Face repo of the SyncStream weights
+DEFAULT_REPO = "ebartrum/SyncStream"        # the Hugging Face repo of the SyncStream weights
 WAN_REPO = "Wan-AI/Wan2.1-T2V-1.3B"         # the umT5 text encoder, its tokenizer and the VAE
-WEIGHT_FILES = {"student": "syncstream_student.safetensors", "teacher": "syncstream_teacher.safetensors"}
+# the training stages: the bidirectional teacher, then three stages of the causal few-step student (DMD, then GRPO on a
+# pose reward, then a frame-quality DMD stage); "student" is the final one, the SyncStream model of the paper
+WEIGHT_FILES = {"student": "syncstream_student.safetensors", "teacher": "syncstream_teacher.safetensors",
+                "dmd": "syncstream_dmd.safetensors", "grpo": "syncstream_grpo.safetensors"}
+STREAMING = {"student", "dmd", "grpo"}   # the causal few-step students
 WRITER_PREFIX = "writer."
 
 # every training clip has 21 latent frames per view (81 pixel frames): the condition view always sits 21 RoPE
@@ -35,7 +39,7 @@ HEIGHT, WIDTH = 480, 832
 # the student's streaming sampler: latents per chunk, latents per view in attention (current chunk included), and
 # chunks kept from the start as an attention sink
 CHUNK, WINDOW, SINK_CHUNKS = 3, 12, 1
-SAMPLERS = {"student": dict(num_inference_steps=4, cfg_scale=1.0),
+SAMPLERS = {**{m: dict(num_inference_steps=4, cfg_scale=1.0) for m in STREAMING},
             "teacher": dict(num_inference_steps=50, cfg_scale=5.0)}
 # Wan2.1's default negative prompt (the teacher's CFG)
 NEGATIVE_PROMPT = ("色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，"
@@ -74,7 +78,7 @@ class SyncStreamPipeline:
 
     @classmethod
     def from_pretrained(cls, model="student", weights=None, repo_id=DEFAULT_REPO, device="cuda", offload=False):
-        """model: "student" or "teacher"; weights: a local SyncStream .safetensors instead of the Hugging Face repo;
+        """model: "student" (the final model), "teacher", or an intermediate stage, "dmd" or "grpo"; weights: a local SyncStream .safetensors instead of the Hugging Face repo;
         offload: keep the text encoder (11 GB) on the CPU except while it encodes the prompt."""
         from safetensors.torch import load_file
         assert model in WEIGHT_FILES, f"model must be one of {sorted(WEIGHT_FILES)}"
@@ -83,7 +87,7 @@ class SyncStreamPipeline:
         writer_state = {k[len(WRITER_PREFIX):]: v for k, v in state.items() if k.startswith(WRITER_PREFIX)}
         dit = _on_meta(WanModel, {k: v for k, v in state.items() if not k.startswith(WRITER_PREFIX)})
         writer = _on_meta(WanModel, writer_state) if writer_state else None
-        assert (writer is not None) == (model == "student"), f"{weights} is not a SyncStream {model} checkpoint"
+        assert (writer is not None) == (model in STREAMING), f"{weights} is not a SyncStream {model} checkpoint"
 
         text_encoder = _on_meta(WanTextEncoder, torch.load(os.path.join(wan_dir, "models_t5_umt5-xxl-enc-bf16.pth"),
                                                            map_location="cpu", weights_only=True))
@@ -134,7 +138,7 @@ class SyncStreamPipeline:
         to re-angle it. Returns (target frames, condition frames), each a list of uint8 frames; in re-angling the
         condition frames are the source video's."""
         assert num_frames % 4 == 1, "the number of frames must be 4k + 1 (81, 161, ...)"
-        assert self.model == "student" or num_frames <= 81, "the bidirectional teacher generates at most 81 frames"
+        assert self.model in STREAMING or num_frames <= 81, "the bidirectional teacher generates at most 81 frames"
         view_latents = (num_frames - 1) // 4 + 1
         assert camera.shape[1] == view_latents, f"{num_frames} frames need {view_latents} camera poses"
         joint = source_video is None
@@ -149,7 +153,7 @@ class SyncStreamPipeline:
         context = self.encode_prompt(prompt)
         context_nega = self.encode_prompt(NEGATIVE_PROMPT) if sampler["cfg_scale"] != 1.0 else None
 
-        if self.model == "student":
+        if self.model in STREAMING:
             latents = self.sample_streaming(noise if joint else torch.cat([noise, source], dim=2), cam_emb, context,
                                             source, seed)
         else:

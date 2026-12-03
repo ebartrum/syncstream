@@ -27,7 +27,7 @@ def md5(path, block=1 << 24):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--model", choices=["student", "teacher"], required=True)
+    parser.add_argument("--model", choices=["student", "teacher", "dmd", "grpo"], required=True)
     parser.add_argument("--ckpt", required=True)
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
@@ -39,8 +39,9 @@ def main():
     denoiser = {k for k in state if not k.startswith(WRITER_PREFIX)}
     writer = {k[len(WRITER_PREFIX):] for k in state if k.startswith(WRITER_PREFIX)}
     assert denoiser == expected, f"denoiser keys: missing {sorted(expected - denoiser)[:5]}, unexpected {sorted(denoiser - expected)[:5]}"
-    assert (writer == expected) if args.model == "student" else not writer, \
-        f"a {args.model} checkpoint must {'carry' if args.model == 'student' else 'not carry'} an SGF+ context writer"
+    streaming = args.model != "teacher"
+    assert (writer == expected) if streaming else not writer, \
+        f"a {args.model} checkpoint must {'carry' if streaming else 'not carry'} an SGF+ context writer"
     out = {k: v.to(torch.bfloat16).contiguous() for k, v in state.items()}
     save_file(out, args.out, metadata={"model": f"syncstream_{args.model}", "source_md5": md5(args.ckpt)})
     print(f"{args.out}: {len(out)} tensors, {os.path.getsize(args.out) / 1e9:.2f} GB, md5 {md5(args.out)}")
