@@ -47,6 +47,8 @@ frame-quality DMD stage). They sample like `student`; pick one with `--model`.
 ```bash
 git clone https://github.com/ebartrum/syncstream.git && cd syncstream
 conda create -n syncstream python=3.11 && conda activate syncstream
+# PyTorch built for your CUDA driver (see pytorch.org), e.g. for CUDA 12.8:
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
 pip install -r requirements.txt          # optionally also flash-attn
 ```
 
@@ -61,23 +63,23 @@ GPU memory; `--offload` keeps it on the CPU except while it encodes the prompt.
 moves relative to the static source camera (bottom).</em></p>
 
 ```bash
-python t2mv.py --camera az --prompt "The video captures a golden retriever running across a grassy park on a \
-sunny afternoon, its ears flapping as it chases a red ball. Trees and a wooden bench stand in the background, and \
-the light is warm and soft. Static camera, fixed viewpoint."
+python t2mv.py --camera az --prompt_file examples/prompts/couple.txt
 ```
 
-writes `results/t2mv/prompt000.mp4` (source view | target view) and each view on its own. `--prompt_file` takes one
-prompt per line. The model was trained on detailed captions of about 100 words describing the scene and its motion,
+writes `results/t2mv/prompt000.mp4` (source view | target view) and each view on its own. `--prompt "..."` takes a
+prompt directly, and `--prompt_file` one prompt per line. The model was trained on detailed captions of about 100 words describing the scene and its motion,
 ending in "Static camera, fixed viewpoint." (the source camera is always static); prompts in that style work best.
+`bash examples/t2mv_examples.sh` generates the text-to-two-view results of our project page (fixed and moving cameras,
+and 30 s videos) from their prompts in [`examples/prompts/`](examples/prompts).
 
 ## Re-angling
 
 ```bash
-python reangle.py --video input.mp4 --camera az --prompt "The video captures ..."
+python reangle.py --video examples/videos/podcaster.mp4 --prompt_file examples/captions/podcaster.txt --camera az
 ```
 
 re-renders a video filmed by a **static** camera from the target camera. The prompt should describe the video
-(`--prompt_file` reads it from a text file). The first `--num_frames` frames (from `--start_frame`) are used as they
+(`--prompt "..."` gives it directly). The first `--num_frames` frames (from `--start_frame`) are used as they
 are, resized to cover 480x832 and centre cropped.
 
 <p align="center"><img src="assets/reangle_multiview.jpg" width="90%" alt="One input video re-angled from eight cameras"></p>
@@ -109,7 +111,8 @@ The target camera is given relative to the static source camera (`--camera`, `--
   Examples are in [`assets/trajectories/`](assets/trajectories); the first above is the paper's linear moving camera
   (0.75° per frame). A file can instead give arbitrary poses, `{"c2w": [...]}`: one 3x4 camera-to-world matrix per
   latent frame (frames 0, 4, 8, ...), relative to the source camera, with x right, y down, z forward and
-  translations in metres.
+  translations in metres; or one fixed pose for the whole video, `{"pose": [...]}` (e.g.
+  [`examples/cameras/`](examples/cameras)).
 
 The model reads one pose per latent frame (every 4th frame), so a trajectory can change direction at any 4-frame step.
 
@@ -119,7 +122,9 @@ The student keeps the first chunk as an attention sink plus the two most recent 
 streams videos of any length (`--num_frames` = 4k + 1) at constant memory and time per chunk:
 
 ```bash
-python t2mv.py --num_frames 161 --trajectory "assets/trajectories/orbit_yaw_-60_to_60_161f.json" --prompt "..."
+python t2mv.py --num_frames 481 --camera az --prompt_file examples/prompts/workbench.txt          # 30 s at 16 fps
+python t2mv.py --num_frames 161 --trajectory "assets/trajectories/orbit_yaw_-60_to_60_161f.json" \
+    --prompt_file examples/prompts/clownfish.txt                                                  # a 120° orbit
 ```
 
 ## General usage
@@ -133,10 +138,11 @@ from syncstream.video_io import load_video
 pipe = SyncStreamPipeline.from_pretrained("student")
 camera = camera_embedding(static_poses(PRESETS["az"], 81))
 
-# text to two-view video
-target, source = pipe("The video captures ...", camera, num_frames=81)
+# text to two-view video: lists of (480, 832, 3) uint8 frames
+target, source = pipe(open("examples/prompts/couple.txt").read(), camera, num_frames=81)
 # re-angling
-target, _ = pipe("The video captures ...", camera, source_video=load_video("input.mp4", 81), num_frames=81)
+video = load_video("examples/videos/podcaster.mp4", 81)
+target, _ = pipe(open("examples/captions/podcaster.txt").read(), camera, source_video=video, num_frames=81)
 ```
 
 ## Citation

@@ -1,0 +1,23 @@
+{
+  "description": "4 m dolly towards the scene (the project page's long dolly)",
+  "pose": [
+    [
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      4.0
+    ]
+  ]
+}

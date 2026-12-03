@@ -1,4 +1,21 @@
-# Re-angling examples
+# Examples
+
+The inputs of results on our project page, so that they can be generated again.
+
+## Text to two-view video
+
+`bash examples/t2mv_examples.sh` generates them all from the prompts in `prompts/`:
+
+| section of the page | prompts | camera | frames |
+|---|---|---|---|
+| Comparisons: Two-View Generation | couple, florist (az), curly_hair (el), tropical (dis) | fixed | 81 |
+| Moving Camera: Two-View Generation | clownfish, fountain | 120° orbit at 0.75°/frame | 161 |
+| Long Two-View Generation | greek (4 m dolly, `cameras/dolly_4m.json`), workbench (az), candles (el) | fixed | 481 |
+
+couple, curly_hair, tropical and candles are prompts of MV-Forcing's evaluation set; the others were written for our
+page.
+
+## Re-angling
 
 The source videos, captions and cameras of five re-angling results on the project page.
 `bash examples/reangle_examples.sh` re-angles all of them with the student; each call is one `reangle.py` command,
@@ -9,9 +26,9 @@ so single examples are easy to run on their own.
 | Long Video Re-Angling | bike, quartet | 8 fixed cameras on a 30° cone (`cameras/`) | 209, 129 |
 | Moving Camera: Re-Angling | motorcycle, podcaster, workshop | 120° orbit at 0.75°/frame | 161 |
 
-The cameras, captions and lengths are the page's. The page's videos were sampled by our research code, whose random
-streams differ from this release's, so a run gives a new sample from the same model with the same inputs rather than
-the page's video pixel for pixel.
+The cameras, captions and lengths are the page's. For both tasks, the page's videos were sampled by our research code,
+whose random streams differ from this release's, so a run gives a new sample from the same model with the same inputs
+rather than the page's video pixel for pixel.
 
 All five clips are static-camera videos held out from training. They are clips of the
 [UltraVideo](https://huggingface.co/datasets/APRIL-AIGC/UltraVideo) dataset, redistributed here under its licence
