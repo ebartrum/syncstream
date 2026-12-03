@@ -15,11 +15,12 @@ UCL · Independent Researcher · Imperial College London · KAIST
 
 <p align="center"><img src="assets/teaser.png" width="100%" alt="SyncStream: one causal 4-step model for text-to-two-view generation and re-angling"></p>
 
-SyncStream streams **synchronised two-view video**: two views of one dynamic scene, generated **jointly, chunk by
-chunk, in four denoising steps**. One autoregressive network does both tasks:
-
-- **Text to two-view video (T2MV)**: both views from a prompt and the relative camera pose.
-- **Re-angling**: a new view of an incoming video, generated while the video streams in.
+We introduce SyncStream, a few-step model that streams synchronised two-view video: two views of one dynamic scene,
+generated jointly, with the first frames ready in under a second. One autoregressive network performs two tasks:
+generating both views from a text prompt, and re-angling a live video feed to a new camera. The method is implicit: it
+reconstructs no 3D geometry at inference, and a 3D network is used only during training, to reward the relative pose of
+the generated views. With fixed cameras, the few-step student, distilled from a bidirectional teacher, has lower pose
+error than that teacher and produces an 81-frame two-view video 24× faster.
 
 Highlights:
 

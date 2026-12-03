@@ -19,10 +19,14 @@ tags:
 
 [Paper](TODO) · [Code](https://github.com/ebartrum/syncstream) · [Project page](TODO)
 
-SyncStream streams synchronised two-view video: two views of one dynamic scene, generated jointly, chunk by chunk,
-in four denoising steps. One autoregressive model does both **text-to-two-view generation** and **re-angling** of a
-streaming input video, with the second camera fixed or moving relative to the first. Its first frames are ready in
-under a second, and it streams videos of any length.
+We introduce SyncStream, a few-step model that streams synchronised two-view video: two views of one dynamic scene,
+generated jointly, with the first frames ready in under a second. One autoregressive network performs two tasks:
+generating both views from a text prompt, and re-angling a live video feed to a new camera. The method is implicit: it
+reconstructs no 3D geometry at inference, and a 3D network is used only during training, to reward the relative pose of
+the generated views. With fixed cameras, the few-step student, distilled from a bidirectional teacher, has lower pose
+error than that teacher and produces an 81-frame two-view video 24× faster.
+
+The second camera can be fixed or move relative to the first, and videos can be of any length.
 
 ## Files
 
