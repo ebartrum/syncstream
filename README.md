@@ -118,13 +118,21 @@ streams videos of any length (`--num_frames` = 4k + 1) at constant memory and ti
 python t2mv.py --num_frames 161 --trajectory "assets/trajectories/orbit_yaw_-60_to_60_161f.json" --prompt "..."
 ```
 
-## Python
+## General usage
+
+The scripts above are thin wrappers around `SyncStreamPipeline`, which can be called directly:
 
 ```python
 from syncstream import SyncStreamPipeline, PRESETS, camera_embedding, static_poses
+from syncstream.video_io import load_video
 
 pipe = SyncStreamPipeline.from_pretrained("student")
-target, source = pipe("The video captures ...", camera_embedding(static_poses(PRESETS["az"], 81)), num_frames=81)
+camera = camera_embedding(static_poses(PRESETS["az"], 81))
+
+# text to two-view video
+target, source = pipe("The video captures ...", camera, num_frames=81)
+# re-angling
+target, _ = pipe("The video captures ...", camera, source_video=load_video("input.mp4", 81), num_frames=81)
 ```
 
 ## Citation
