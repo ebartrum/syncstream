@@ -1,0 +1,16 @@
+torch>=2.4
+torchvision
+numpy
+einops
+transformers
+sentencepiece
+protobuf
+ftfy
+regex
+safetensors
+huggingface_hub
+imageio
+imageio-ffmpeg
+pillow
+tqdm
+# optional, faster attention: flash-attn (2 or 3); PyTorch SDPA is used otherwise

@@ -1,0 +1,17 @@
+{
+  "description": "Starts at the source camera and orbits 60 deg (the target turns right, moving left), 0.75 deg per frame over 81 frames, as the paper's linear moving-camera trajectories.",
+  "keyframes": [
+    {
+      "frame": 0,
+      "yaw": 0,
+      "pitch": 0,
+      "dist": 1
+    },
+    {
+      "frame": 80,
+      "yaw": 60,
+      "pitch": 0,
+      "dist": 1
+    }
+  ]
+}

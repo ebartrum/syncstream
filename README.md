@@ -1,0 +1,115 @@
+# SyncStream: Implicit Two-View Video Streaming
+
+Edward Bartrum, Wonbong Jang, Iasonas Kokkinos, Jong Chul Ye
+
+[arXiv](TODO) · [Project page](TODO) · [Weights](https://huggingface.co/TODO)
+
+SyncStream streams synchronised two-view video: two views of one dynamic scene, generated jointly chunk by chunk
+in four denoising steps, with the first frames ready in about a second. One network does both
+**text-to-two-view generation (T2MV)** and **re-angling** of a given video, with the second camera fixed or moving
+relative to the first, and streams videos longer than it was trained on.
+
+This repository is the inference code. It provides two models:
+
+| model | what it is | sampler | length |
+|---|---|---|---|
+| `student` (default) | the final SyncStream model: the causal few-step student after DMD, pose-reward post-training and a final frame-quality DMD stage | streaming, chunks of 12 frames, 4 steps, no CFG | any |
+| `teacher` | the bidirectional two-view model the student is distilled from | 50 steps, CFG 5 | up to 81 frames |
+
+## Setup
+
+```bash
+git clone https://github.com/TODO/SyncStream && cd SyncStream
+conda create -n syncstream python=3.11 && conda activate syncstream
+pip install -r requirements.txt          # optionally also flash-attn
+```
+
+The weights download from Hugging Face on first use: the SyncStream checkpoint, and the text encoder, tokenizer and
+VAE of [Wan2.1-T2V-1.3B](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B). The umT5 text encoder alone takes 11 GB of
+GPU memory; `--offload` keeps it on the CPU except while it encodes the prompt.
+
+## Text to two-view video
+
+```bash
+python t2mv.py --camera az --prompt "The video captures a golden retriever running across a grassy park on a \
+sunny afternoon, its ears flapping as it chases a red ball. Trees and a wooden bench stand in the background, and \
+the light is warm and soft. Static camera, fixed viewpoint."
+```
+
+writes `results/t2mv/prompt000.mp4` (source view | target view) and each view on its own. `--prompt_file` takes one
+prompt per line. The model was trained on detailed captions of about 100 words describing the scene and its motion,
+ending in "Static camera, fixed viewpoint." (the source camera is always static); prompts in that style work best.
+
+## Re-angling
+
+```bash
+python reangle.py --video input.mp4 --camera az --prompt "The video captures ..."
+```
+
+re-renders a video filmed by a **static** camera from the target camera. The prompt should describe the video
+(`--prompt_file` reads it from a text file). The first `--num_frames` frames (from `--start_frame`) are used as they
+are, resized to cover 480x832 and centre cropped.
+
+[`examples/`](examples) holds the source videos, captions and cameras of the re-angling results on our project page,
+and `bash examples/reangle_examples.sh` re-angles them all (fixed, long and moving cameras). The videos are UltraVideo
+clips for non-commercial research use only; see [examples/README.md](examples/README.md).
+
+## Cameras
+
+The target camera is given relative to the static source camera (`--camera`, `--orbit` or `--trajectory`):
+
+- `--camera az | el | dis` are the three fixed relative poses of the MV-Forcing benchmark used in the paper: a 30°
+  azimuth offset, a 20° elevation offset, and a 1 m dolly towards the scene.
+- `--orbit YAW PITCH DIST` is a fixed pose on an orbit around the point 3 m in front of the source camera, with the
+  target looking at it: `YAW` in degrees (+ turns the target to its right, moving it to the left), `PITCH` in degrees
+  (+ looks up, moving it down), and `DIST`, the distance to that point relative to the source's (1 = on the orbit,
+  > 1 further back). Training covered |yaw| <= 60, |pitch| <= 30 and 0.5 <= dist <= 1.7.
+- `--trajectory file.json` is a **moving** target camera, given as keyframes of the same orbit parameters and
+  interpolated linearly between them:
+
+  ```json
+  {"keyframes": [{"frame": 0, "yaw": 0, "pitch": 0, "dist": 1},
+                 {"frame": 80, "yaw": 60, "pitch": 0, "dist": 1}]}
+  ```
+
+  Examples are in [`assets/trajectories/`](assets/trajectories); the first above is the paper's linear moving camera
+  (0.75° per frame). A file can instead give arbitrary poses, `{"c2w": [...]}`: one 3x4 camera-to-world matrix per
+  latent frame (frames 0, 4, 8, ...), relative to the source camera, with x right, y down, z forward and
+  translations in metres.
+
+The model reads one pose per latent frame (every 4th frame), so a trajectory can change direction at any 4-frame step.
+
+## Long videos
+
+The student keeps the first chunk as an attention sink plus the two most recent chunks in its KV cache, so it
+streams videos of any length (`--num_frames` = 4k + 1) at constant memory and time per chunk:
+
+```bash
+python t2mv.py --num_frames 161 --trajectory "assets/trajectories/orbit_yaw_-60_to_60_161f.json" --prompt "..."
+```
+
+## Python
+
+```python
+from syncstream import SyncStreamPipeline, PRESETS, camera_embedding, static_poses
+
+pipe = SyncStreamPipeline.from_pretrained("student")
+target, source = pipe("The video captures ...", camera_embedding(static_poses(PRESETS["az"], 81)), num_frames=81)
+```
+
+## Citation
+
+```bibtex
+@article{bartrum2026syncstream,
+  title   = {SyncStream: Implicit Two-View Video Streaming},
+  author  = {Bartrum, Edward and Jang, Wonbong and Kokkinos, Iasonas and Ye, Jong Chul},
+  journal = {arXiv preprint arXiv:TODO},
+  year    = {2026}
+}
+```
+
+## Acknowledgements
+
+SyncStream builds on [Wan2.1](https://github.com/Wan-Video/Wan2.1), [ReCamMaster](https://github.com/KwaiVGI/ReCamMaster),
+[Self Gradient Forcing Plus](https://github.com/Zihan-Su/Self_Gradient_Forcing_Plus) and
+[DiffSynth-Studio](https://github.com/modelscope/DiffSynth-Studio); see [NOTICE](NOTICE).

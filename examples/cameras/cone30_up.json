@@ -1,0 +1,23 @@
+{
+  "description": "Fixed target camera 30 deg up of the source on a cone around the point 3 m ahead, looking at it (the project page's multi-angle re-anglings).",
+  "pose": [
+    [
+      1.0,
+      0.0,
+      -0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.866025,
+      0.5,
+      -1.5
+    ],
+    [
+      0.0,
+      -0.5,
+      0.866025,
+      0.401924
+    ]
+  ]
+}

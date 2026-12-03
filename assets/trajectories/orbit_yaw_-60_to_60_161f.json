@@ -1,0 +1,17 @@
+{
+  "description": "A 120 deg orbit at 0.75 deg per frame over 161 frames (--num_frames 161), passing through the source camera halfway: the paper's long constant-azimuth orbit.",
+  "keyframes": [
+    {
+      "frame": 0,
+      "yaw": -60,
+      "pitch": 0,
+      "dist": 1
+    },
+    {
+      "frame": 160,
+      "yaw": 60,
+      "pitch": 0,
+      "dist": 1
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "description": "Starts at the source camera and moves 1 m towards the subject (dist 1 -> 2/3), over 81 frames.",
+  "keyframes": [
+    {
+      "frame": 0,
+      "yaw": 0,
+      "pitch": 0,
+      "dist": 1
+    },
+    {
+      "frame": 80,
+      "yaw": 0,
+      "pitch": 0,
+      "dist": 0.6666667
+    }
+  ]
+}

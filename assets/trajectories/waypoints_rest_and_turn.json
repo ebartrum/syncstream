@@ -1,0 +1,29 @@
+{
+  "description": "Rests at a 30 deg offset, orbits to -30 deg, then rests again: keyframes with dwells.",
+  "keyframes": [
+    {
+      "frame": 0,
+      "yaw": 30,
+      "pitch": 0,
+      "dist": 1
+    },
+    {
+      "frame": 20,
+      "yaw": 30,
+      "pitch": 0,
+      "dist": 1
+    },
+    {
+      "frame": 60,
+      "yaw": -30,
+      "pitch": 0,
+      "dist": 1
+    },
+    {
+      "frame": 80,
+      "yaw": -30,
+      "pitch": 0,
+      "dist": 1
+    }
+  ]
+}

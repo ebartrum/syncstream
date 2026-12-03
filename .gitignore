@@ -1,0 +1,7 @@
+results/
+__pycache__/
+*.pyc
+*.safetensors
+*.ckpt
+*.mp4
+!examples/videos/*.mp4

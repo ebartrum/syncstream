@@ -1,0 +1,17 @@
+{
+  "description": "Starts at the source camera and rises along the orbit until it looks down 20 deg, over 81 frames.",
+  "keyframes": [
+    {
+      "frame": 0,
+      "yaw": 0,
+      "pitch": 0,
+      "dist": 1
+    },
+    {
+      "frame": 80,
+      "yaw": 0,
+      "pitch": -20,
+      "dist": 1
+    }
+  ]
+}

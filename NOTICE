@@ -1,0 +1,14 @@
+SyncStream
+Copyright 2026 the SyncStream authors.
+
+This code is released under the Apache License 2.0 (LICENSE). It contains code derived from:
+
+- DiffSynth-Studio (https://github.com/modelscope/DiffSynth-Studio), Apache License 2.0:
+  syncstream/vae.py, syncstream/text_encoder.py, syncstream/scheduler.py and the Wan DiT in syncstream/dit.py.
+- ReCamMaster (https://github.com/KwaiVGI/ReCamMaster), MIT License, Copyright (c) 2025 Kuaishou Visual Generation
+  and Interaction Center: the camera conditioning of the DiT (cam_encoder, projector).
+- Wan2.1 (https://github.com/Wan-Video/Wan2.1), Apache License 2.0: the model architecture; the text encoder and VAE
+  weights are downloaded from Wan-AI/Wan2.1-T2V-1.3B.
+
+The SyncStream weights are fine-tuned from Wan2.1-T2V-1.3B and ReCamMaster; the student's context writer comes
+from Self Gradient Forcing Plus (https://github.com/Zihan-Su/Self_Gradient_Forcing_Plus).
