@@ -1,13 +1,35 @@
+<div align="center">
+
 # SyncStream: Implicit Two-View Video Streaming
 
-Edward Bartrum, Wonbong Jang, Iasonas Kokkinos, Jong Chul Ye
+**Edward Bartrum** · **Wonbong Jang** · **Iasonas Kokkinos** · **Jong Chul Ye**
 
-[arXiv](TODO) · [Project page](TODO) · [Weights](https://huggingface.co/TODO)
+UCL · Independent Researcher · Imperial College London · KAIST
 
-SyncStream streams synchronised two-view video: two views of one dynamic scene, generated jointly chunk by chunk
-in four denoising steps, with the first frames ready in about a second. One network does both
-**text-to-two-view generation (T2MV)** and **re-angling** of a given video, with the second camera fixed or moving
-relative to the first, and streams videos longer than it was trained on.
+[![arXiv](https://img.shields.io/badge/arXiv-TODO-b31b1b.svg)](TODO)
+[![Project page](https://img.shields.io/badge/Project-Page-blue.svg)](TODO)
+[![Weights](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Weights-yellow.svg)](https://huggingface.co/TODO)
+[![License](https://img.shields.io/badge/Code-Apache%202.0-green.svg)](LICENSE)
+
+</div>
+
+<p align="center"><img src="assets/teaser.png" width="100%" alt="SyncStream: one causal 4-step model for text-to-two-view generation and re-angling"></p>
+
+SyncStream streams **synchronised two-view video**: two views of one dynamic scene, generated **jointly, chunk by
+chunk, in four denoising steps**. One autoregressive network does both tasks:
+
+- **Text to two-view video (T2MV)**: both views from a prompt and the relative camera pose.
+- **Re-angling**: a new view of an incoming video, generated while the video streams in.
+
+Highlights:
+
+- ⚡ **Fast**: first frames of both views in **0.9 s**, then **7.6 two-view frame pairs per second** (re-angling:
+  0.8 s and 8.1 FPS), on one B200.
+- 🎥 **Fixed or moving cameras**: the target camera can move relative to the source over time.
+- ♾️ **Any length**: a KV cache of an attention sink plus the two most recent chunks streams videos far longer than
+  the 81 training frames, at constant memory.
+- 🧩 **Implicit geometry**: no depth, point clouds or 3D reconstruction at inference. The two views are denoised
+  together by one video model.
 
 This repository is the inference code. It provides two models:
 
@@ -19,7 +41,7 @@ This repository is the inference code. It provides two models:
 ## Setup
 
 ```bash
-git clone https://github.com/TODO/SyncStream && cd SyncStream
+git clone https://github.com/ebartrum/syncstream.git && cd syncstream
 conda create -n syncstream python=3.11 && conda activate syncstream
 pip install -r requirements.txt          # optionally also flash-attn
 ```
@@ -50,9 +72,13 @@ re-renders a video filmed by a **static** camera from the target camera. The pro
 (`--prompt_file` reads it from a text file). The first `--num_frames` frames (from `--start_frame`) are used as they
 are, resized to cover 480x832 and centre cropped.
 
+<p align="center"><img src="assets/reangle_multiview.jpg" width="90%" alt="One input video re-angled from eight cameras"></p>
+<p align="center"><em>One input video (centre) re-angled from eight fixed cameras on a 30° cone around the source
+camera, 129 frames each. Reproduce it with <code>examples/</code>.</em></p>
+
 [`examples/`](examples) holds the source videos, captions and cameras of the re-angling results on our project page,
-and `bash examples/reangle_examples.sh` re-angles them all (fixed, long and moving cameras). The videos are UltraVideo
-clips for non-commercial research use only; see [examples/README.md](examples/README.md).
+and `bash examples/reangle_examples.sh` re-angles them all (fixed cameras on long videos, and moving cameras). The
+videos are UltraVideo clips for non-commercial research use only; see [examples/README.md](examples/README.md).
 
 ## Cameras
 

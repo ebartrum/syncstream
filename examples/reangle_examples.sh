@@ -9,12 +9,6 @@ run() {   # run <section> <clip> <output name> <frames> <camera args...>
         --output_dir results/examples/$section --name $name
 }
 
-# Re-angling with fixed cameras (81 frames): 30 deg azimuth, 20 deg elevation, dolly
-run fixed market       market_az        81 --camera az
-run fixed runway       runway_az        81 --camera az
-run fixed experiment   experiment_el    81 --camera el
-run fixed martial_arts martial_arts_dis 81 --camera dis
-
 # Long video re-angling, eight fixed cameras on a 30 deg cone around the source camera (209 and 129 frames)
 run long bike bike_right 209 --camera az
 run long quartet quartet_right 129 --trajectory $E/cameras/cone30_right.json
@@ -25,6 +19,5 @@ done
 
 # Re-angling with a moving camera: a 120 deg orbit at 0.75 deg per frame (161 frames)
 run moving motorcycle motorcycle_orbit 161 --trajectory "assets/trajectories/orbit_yaw_-60_to_60_161f.json"
-run moving skyline    skyline_orbit    161 --trajectory "assets/trajectories/orbit_yaw_-60_to_60_161f.json"
 run moving podcaster  podcaster_orbit  161 --trajectory "assets/trajectories/orbit_yaw_60_to_-60_161f.json"
 run moving workshop   workshop_orbit   161 --trajectory "assets/trajectories/orbit_yaw_60_to_-60_161f.json"
