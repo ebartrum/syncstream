@@ -52,6 +52,10 @@ GPU memory; `--offload` keeps it on the CPU except while it encodes the prompt.
 
 ## Text to two-view video
 
+<p align="center"><img src="assets/t2mv_gallery.jpg" width="100%" alt="Two-view videos generated from text, with a fixed and a moving target camera"></p>
+<p align="center"><em>Both views generated from a prompt: a fixed 45° azimuth offset (top) and a target camera that
+moves relative to the static source camera (bottom).</em></p>
+
 ```bash
 python t2mv.py --camera az --prompt "The video captures a golden retriever running across a grassy park on a \
 sunny afternoon, its ears flapping as it chases a red ball. Trees and a wooden bench stand in the background, and \
