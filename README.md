@@ -7,7 +7,7 @@
 UCL · Independent Researcher · Imperial College London · KAIST
 
 [![arXiv](https://img.shields.io/badge/arXiv-TODO-b31b1b.svg)](TODO)
-[![Project page](https://img.shields.io/badge/Project-Page-blue.svg)](TODO)
+[![Project page](https://img.shields.io/badge/Project-Page-blue.svg)](https://ebartrum.github.io/syncstream)
 [![Weights](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Weights-yellow.svg)](https://huggingface.co/ebartrum/SyncStream)
 [![License](https://img.shields.io/badge/Code-Apache%202.0-green.svg)](LICENSE)
 

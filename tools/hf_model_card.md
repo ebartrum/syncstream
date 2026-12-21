@@ -17,7 +17,7 @@ tags:
 
 **Edward Bartrum · Wonbong Jang · Iasonas Kokkinos · Jong Chul Ye**
 
-[Paper](TODO) · [Code](https://github.com/ebartrum/syncstream) · [Project page](TODO)
+[Paper](TODO) · [Code](https://github.com/ebartrum/syncstream) · [Project page](https://ebartrum.github.io/syncstream)
 
 We introduce SyncStream, a few-step model that streams synchronised two-view video: two views of one dynamic scene,
 generated jointly, with the first frames ready in under a second. One autoregressive network performs two tasks:
